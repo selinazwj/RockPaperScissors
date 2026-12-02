@@ -1,4 +1,3 @@
-# AI assistance: Codex drafted this preprocessing cell.
 # Cleaning rules follow the dataset authors' rps_human_data_processing.R.
 from pathlib import Path
 
