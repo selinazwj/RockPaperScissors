@@ -9,9 +9,9 @@ https://github.com/erik-brockbank/hm_rps_public (downloaded automatically).
 
 ```
 pip install -r requirements.txt
+python scripts/prepare_part1.py                   # Zunaer: writes part1_outputs/cleaned_rounds.csv
 python tests/test_core.py                         # sanity checks, about 30 s
-python scripts/run_lstm_experiments.py --quick    # checks the pipeline end to end
-python scripts/run_lstm_experiments.py            # E1, E2, E3 with 3 seeds
+python scripts/run_lstm_experiments.py            # E1, E2, tuning, selection, E3 (about 8 min on CPU)
 python scripts/run_agent_games.py --games 50      # agents vs simulated opponents
 ```
 
@@ -21,14 +21,16 @@ In Colab: `!git clone <this repo>`, `%cd RockPaperScissors`, then run the same c
 
 | Path | What | Owner |
 |---|---|---|
-| `rps/data.py` | Loading, LSTM input windows (`build_windows`) | Selina (windows); Zunaer (cleaning and split, replacing the temporary `load_rounds` and `temporary_split`) |
+| `scripts/prepare_part1.py`, `participant_split.csv`, `table_1.csv` | Cleaning, frozen participant split, Table 1 | Zunaer |
+| `rps/data.py` | Reads Part 1 outputs (`load_part1`), LSTM input windows (`build_windows`) | Selina |
 | `rps/evaluate.py` | Accuracy, cross-entropy, per-round results, confusion matrix | Selina, shared |
 | `rps/lstm.py` | LSTM model, training with early stopping | Selina |
 | `rps/game.py` | `Agent` interface, expected-reward move choice, game loop | Selina |
 | `rps/agents.py` | Random, static (LSTM) and blended agents | Selina |
 | `rps/baselines.py` | Frequency and Markov predictors (to add) | Zunaer |
 | `rps/opponents.py` | Simulated opponents and online-only agent (to add) | Zunaer |
-| `scripts/run_lstm_experiments.py` | E1, E2, E3 -> `results/` | Selina |
+| `scripts/run_lstm_experiments.py` | E1, E2, tuning, selection, E3 -> `results/` (see `results/SUMMARY.md`) | Selina |
+| `scripts/run_hparam_search.py` | Tuning variants v2-v4 (also run by the script above) | Selina |
 | `scripts/run_agent_games.py` | Agents vs opponents -> `results/` | Selina |
 
 ## Conventions (please follow so the pieces fit)
