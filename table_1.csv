@@ -1,0 +1,10 @@
+Quantity,Value
+Participants,217
+Rounds per participant,300
+Human decisions,64876
+Human timeouts,224
+Bot strategies,7
+Train / validation / test participants,151 / 33 / 33
+Train move share (R / P / S),31.15% / 32.84% / 36.01%
+Eligible test targets (10-round history),9330
+Split seed,340
