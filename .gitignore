@@ -7,6 +7,7 @@ results/*
 !results/lstm_validation.csv
 !results/lstm_hparams.csv
 !results/lstm_history.csv
+!results/lstm_final_history.csv
 !results/lstm_test_rounds.csv
 !results/lstm_test_summary.csv
 !results/lstm_final.pt
