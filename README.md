@@ -1,51 +1,80 @@
 # RockPaperScissors
 
-DS340 final project (Selina Zhang, Zunaer Sharang): predicting human moves in
-Rock-Paper-Scissors with simple baselines and an LSTM, and using the predictions in
-adaptive agents. Data: Brockbank and Vul (2024),
-https://github.com/erik-brockbank/hm_rps_public (downloaded automatically).
+DS340 final project (Selina Zhang, Zunaer Sharang): can we predict a person's next
+Rock-Paper-Scissors move, and can an agent use those predictions to win?
 
-## Setup
+We use the public data of Brockbank and Vul (2024): 217 people who each played 300 rounds
+against one of seven rule-based bots ([hm_rps_public](https://github.com/erik-brockbank/hm_rps_public),
+downloaded automatically). Players are split 151 / 33 / 33 into train, validation and test,
+and every model is scored on the same 9,330 test rounds.
+
+| Model (test set) | Accuracy | Cross-entropy |
+|---|---|---|
+| LSTM, last 10 rounds (mean of 3 seeds) | 65.92% | 0.718 |
+| Count model, last 3 rounds | 62.64% | 0.797 |
+| Outcome-aware Markov | 41.41% | 1.060 |
+| Random | 33.33% | 1.099 |
+
+## Reproduce everything
+
+Python 3.10 or newer. In Colab, run `!git clone https://github.com/selinazwj/RockPaperScissors`
+and `%cd RockPaperScissors` first, then the same commands with `!` in front.
 
 ```
-pip install -r requirements.txt
-python scripts/prepare_part1.py                   # Zunaer: writes part1_outputs/cleaned_rounds.csv
-python tests/test_core.py                         # sanity checks, about 30 s
-python scripts/run_lstm_experiments.py            # E1, E2, tuning, selection, E3 (about 8 min on CPU)
-python scripts/run_agent_games.py --games 50      # agents vs simulated opponents
+pip install -r requirements.txt matplotlib nbconvert ipykernel
+
+# 1. Data: clean the raw data and check the frozen split (Zunaer)       ~1 min
+python scripts/prepare_part1.py            # writes part1_outputs/
+
+# 2. Sanity checks                                                      ~30 s
+python tests/test_core.py
+
+# 3. LSTM: history length (E1), inputs (E2), tuning, model selection,
+#    and one test-set run (E3) (Selina)                                 ~10 min on CPU
+python scripts/run_lstm_experiments.py     # writes results/ (Tables 2, 4, 5, 6)
+python scripts/make_figure3.py             # Figure 3
+python scripts/make_appendix_figures.py    # Figures A1 to A3, ~1 min
+
+# 4. Behaviour, baselines, paired intervals, agents and head-to-head (Zunaer)
+python -m jupyter nbconvert --to notebook --execute DS340Final.ipynb \
+       --output DS340Final.executed.ipynb --ExecutePreprocessor.timeout=900
 ```
 
-In Colab: `!git clone <this repo>`, `%cd RockPaperScissors`, then run the same commands.
+Step 4 runs the notebook's Parts 1 to 6 and writes `part2_outputs` to `part6_outputs`
+(Figures 1, 2, 4, 5, 6 and Tables 1, 3, 4, 7). See [REPRODUCE.md](REPRODUCE.md) for what
+each part writes. The notebook reads the LSTM test predictions and checkpoint from the
+`selina/lstm-and-agents` branch on GitHub, so it gives the same numbers without retraining;
+keep that branch.
 
-## Layout and owners
+The results of step 3 are committed in `results/` (see `results/SUMMARY.md`), so steps 1
+and 3 can be skipped if you only want to check the numbers. The LSTM is trained on CPU with
+fixed seeds; `make_appendix_figures.py` retrains the final model and checks that it matches
+the saved test accuracy.
+
+## Where things are
 
 | Path | What | Owner |
 |---|---|---|
 | `scripts/prepare_part1.py`, `participant_split.csv`, `table_1.csv` | Cleaning, frozen participant split, Table 1 | Zunaer |
-| `rps/data.py` | Reads Part 1 outputs (`load_part1`), LSTM input windows (`build_windows`) | Selina |
-| `rps/evaluate.py` | Accuracy, cross-entropy, per-round results, confusion matrix | Selina, shared |
+| `DS340Final.ipynb`, `REPRODUCE.md` | Behaviour analysis, baselines, paired bootstrap intervals, simulated opponents, online-only agent, agent games, head-to-head | Zunaer |
+| `rps/data.py` | Reads the Part 1 outputs, builds LSTM input windows | Selina |
 | `rps/lstm.py` | LSTM model, training with early stopping | Selina |
-| `rps/game.py` | `Agent` interface, expected-reward move choice, game loop | Selina |
-| `rps/agents.py` | Random, static (LSTM) and blended agents | Selina |
-| `rps/baselines.py` | Frequency and Markov predictors (to add) | Zunaer |
-| `rps/opponents.py` | Simulated opponents and online-only agent (to add) | Zunaer |
-| `scripts/run_lstm_experiments.py` | E1, E2, tuning, selection, E3 -> `results/` (see `results/SUMMARY.md`) | Selina |
-| `scripts/run_hparam_search.py` | Tuning variants v2-v4 (also run by the script above) | Selina |
-| `scripts/run_agent_games.py` | Agents vs opponents -> `results/` | Selina |
+| `rps/evaluate.py` | Accuracy, cross-entropy, per-round results | Selina |
+| `rps/game.py`, `rps/agents.py` | Agent interface, expected-reward move choice, game loop, static and blended agents | Selina |
+| `scripts/run_lstm_experiments.py`, `scripts/run_hparam_search.py` | E1, E2, tuning, selection, E3 | Selina |
+| `scripts/make_figure3.py`, `scripts/make_appendix_figures.py` | Figure 3, Figures A1 to A3 | Selina |
+| `scripts/run_agent_games.py` | Quick check of the agents against a random opponent | Selina |
+| `tests/test_core.py` | Sanity checks for windows, scoring and agents | Selina |
 
-## Conventions (please follow so the pieces fit)
+## Conventions
 
 * Moves are ints: 0 = rock, 1 = paper, 2 = scissors. Outcomes: 0 = win, 1 = tie, 2 = loss,
   from the human's point of view. -1 marks a timeout.
-* Every predictor returns an (N, 3) probability array on the rows of `meta` from
-  `data.build_windows(...)`, so all models are scored on the same rounds (rounds 11 to 300,
-  skipping windows that touch a timeout). Score with `rps.evaluate`.
-* Every agent subclasses `rps.game.Agent` and implements `predict(history)` (probabilities
-  of the opponent's next move), optionally `act(history)`, `update(my_move, opp_move)` and
-  `reset()`. `history` is a list of `(my_move, opp_move)` for rounds already played.
-  `play_game` makes both players choose before either sees the other's move.
-* Choose settings on the validation split only; the test split is scored once.
+* Every predictor returns an (N, 3) probability array, scored only on `eligible_target`
+  rounds (round 11 onward, with the round and its previous 10 rounds all valid).
+* Settings are chosen on the validation players only; the test players are scored once.
 
-## AI use
+## Use of AI tools
 
-Parts of this code were drafted with AI assistance (Claude) and reviewed by the team.
+Parts of the code were drafted with AI assistance (Claude, ChatGPT, Codex) and reviewed
+and run by the team.
