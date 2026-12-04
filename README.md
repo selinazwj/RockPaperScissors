@@ -23,7 +23,7 @@ and `%cd RockPaperScissors` first, then the same commands with `!` in front.
 ```
 pip install -r requirements.txt matplotlib nbconvert ipykernel
 
-# 1. Data: clean the raw data and check the frozen split (Zunaer)       ~1 min
+# 1. Data: clean the raw data and check the frozen split (Zunaer)       ~5 s
 python scripts/prepare_part1.py            # writes part1_outputs/
 
 # 2. Sanity checks                                                      ~30 s
