@@ -51,6 +51,12 @@ and 3 can be skipped if you only want to check the numbers. The LSTM is trained 
 fixed seeds; `make_appendix_figures.py` retrains the final model and checks that it matches
 the saved test accuracy.
 
+## Live demo: beat our bot
+
+`docs/index.html` is a phone-friendly page where you play 20 rounds against the 3-round
+version of our LSTM, which runs in the browser. It is served by GitHub Pages at
+https://selinazwj.github.io/RockPaperScissors/. Rebuild it with `python scripts/build_demo.py`.
+
 ## Where things are
 
 | Path | What | Owner |
@@ -64,6 +70,7 @@ the saved test accuracy.
 | `scripts/run_lstm_experiments.py`, `scripts/run_hparam_search.py` | E1, E2, tuning, selection, E3 | Selina |
 | `scripts/make_figure3.py`, `scripts/make_appendix_figures.py` | Figure 3, Figures A1 to A3 | Selina |
 | `scripts/run_agent_games.py` | Quick check of the agents against a random opponent | Selina |
+| `scripts/build_demo.py`, `docs/` | Web demo (3-round LSTM in the browser) | Selina |
 | `tests/test_core.py` | Sanity checks for windows, scoring and agents | Selina |
 
 ## Conventions

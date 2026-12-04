@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat Our Bot</title>
+<style>
+/* VOICE: calm, Apple-like, one thing on screen at a time
+   IDEA: a single game card, like an iPhone widget
+   PICTURE: the three hand emoji, large
+   COLOUR and TYPE: system font, white/graphite, one blue accent
+   LAYOUT: one centered column, max 440px */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e5e5ea,#2c2c2e);--blue:light-dark(#0071e3,#2997ff);--btn:light-dark(#f5f5f7,#2c2c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;justify-content:center;padding:max(24px,4vh) 16px}
+.wrap{width:100%;max-width:440px}
+h1{font-size:clamp(32px,8vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--sub);margin:0}
+.card{background:var(--card);border-radius:24px;padding:24px;margin-top:22px}
+.hide{display:none!important}
+button{font:inherit;cursor:pointer;border:0}
+.primary{width:100%;background:var(--blue);color:#fff;border-radius:14px;padding:15px;font-weight:600;font-size:17px}
+.primary:focus-visible,.hand:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<section id="intro">
+  <h1>Can you beat our&nbsp;bot?</h1>
+  <p class="sub">Play 20 rounds of Rock, Paper, Scissors. Imagine you're playing against a real person.</p>
+  <div class="card">
+    <div style="font-size:56px;text-align:center;letter-spacing:10px;margin:4px 0 18px">✊✋✌️</div>
+    <p style="margin:0 0 18px;color:var(--sub);font-size:15px">The bot is a 3-round version of the LSTM from our DS340 project. It watches your last 3 rounds and plays against the move it expects you to make. We'll reveal how well it read you at the end of the talk.</p>
+    <button class="primary" id="start">Start</button>
+  </div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.round{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:10px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:2px;transition:width .3s}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-top:18px}
+.score b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.score span{font-size:13px;color:var(--sub)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;margin:22px 0 6px;min-height:118px}
+.arena .e{font-size:64px;line-height:1}
+.arena .who{font-size:13px;color:var(--sub);margin-top:6px}
+.vs{font-size:15px;color:var(--sub)}
+.result{text-align:center;font-weight:600;height:24px;margin-bottom:4px}
+.hands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.hand{background:var(--btn);border-radius:20px;padding:14px 0 10px;font-size:46px;line-height:1;transition:transform .12s}
+.hand small{display:block;font-size:13px;color:var(--sub);margin-top:8px}
+.hand:active{transform:scale(.94)}
+.hand:disabled{opacity:.5}
+.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:scale(.7)}to{transform:scale(1)}}
+.note{font-size:13px;color:var(--sub);text-align:center;margin:16px 0 0}
+</style>
+<section id="game" class="hide">
+  <div class="top"><h1 style="font-size:28px;margin:0">Your move</h1><span class="round" id="round">Round 1 of 20</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="card">
+    <div class="score">
+      <div><b id="sW">0</b><span>You</span></div>
+      <div><b id="sT">0</b><span>Ties</span></div>
+      <div><b id="sL">0</b><span>Bot</span></div>
+    </div>
+    <div class="arena">
+      <div><div class="e" id="aYou">❔</div><div class="who">You</div></div>
+      <div class="vs">vs</div>
+      <div><div class="e" id="aBot">🤖</div><div class="who">Bot</div></div>
+    </div>
+    <div class="result" id="res" aria-live="polite"></div>
+    <div class="hands">
+      <button class="hand" data-m="0" aria-label="Rock">✊<small>Rock</small></button>
+      <button class="hand" data-m="1" aria-label="Paper">✋<small>Paper</small></button>
+      <button class="hand" data-m="2" aria-label="Scissors">✌️<small>Scissors</small></button>
+    </div>
+    <p class="note" id="phase">The bot plays at random for the first 3 rounds while it watches you.</p>
+  </div>
+</section>
+
+<style>
+.big{font-size:clamp(56px,16vw,76px);font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big.blue{color:var(--blue)}
+.rows{margin-top:18px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--line);border-radius:5px;position:relative;margin:16px 0 6px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px}
+.meter em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--sub)}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.ghost{width:100%;background:transparent;color:var(--blue);padding:14px;font-size:17px;margin-top:6px}
+</style>
+<section id="end" class="hide">
+  <h1 id="verdict">Done!</h1>
+  <p class="sub">Keep this screen. We'll reveal the results at the end of the talk.</p>
+  <div class="card" id="hold">
+    <div style="font-size:48px;text-align:center">🔒</div>
+    <p style="text-align:center;margin:10px 0 18px;color:var(--sub)">Results are hidden until the reveal.</p>
+    <button class="primary" id="reveal">Reveal my results</button>
+  </div>
+  <div class="card hide" id="out">
+    <p class="sub" style="font-size:15px;margin:0 0 6px">The bot guessed your next move</p>
+    <div class="big blue" id="hit">0%</div>
+    <p class="sub" style="font-size:15px;margin:8px 0 0" id="hitn"></p>
+    <div class="meter" aria-hidden="true"><i id="mHit"></i><em style="left:33.3%"></em></div>
+    <div class="legend"><span>0%</span><span>random guess 33%</span><span>100%</span></div>
+    <div class="rows">
+      <div class="row"><span>You won</span><span id="rW"></span></div>
+      <div class="row"><span>Ties</span><span id="rT"></span></div>
+      <div class="row"><span>Bot won</span><span id="rL"></span></div>
+      <div class="row"><span>Your most-played move</span><span id="rFav"></span></div>
+      <div class="row"><span>After a win, you switched</span><span id="rSwitch"></span></div>
+    </div>
+    <p class="note" style="text-align:left">On 33 real players, this 3-round model guessed 63% of next moves (our final 10-round model: 66%). In the study's data, players switched to a different move after 86% of their wins.</p>
+    <button class="ghost" id="again">Play again</button>
+  </div>
+</section>
+
+</main>
+<script type="application/json" id="weights">__WEIGHTS__</script>
+<script>
+{
+const W=JSON.parse(document.getElementById('weights').textContent);
+const N=20,K=3,E=['✊','✋','✌️'],NAMES=['Rock','Paper','Scissors'];
+const $=id=>document.getElementById(id);
+const beats=(a,b)=>((a-b)%3+3)%3===1;
+const outcome=(h,b)=>h===b?1:(beats(h,b)?0:2); // human view: 0 win, 1 tie, 2 loss
+
+function lstmProbs(X){
+  const H=32,h=[new Float64Array(H),new Float64Array(H)],c=[new Float64Array(H),new Float64Array(H)];
+  const sig=x=>1/(1+Math.exp(-x));
+  for(const x of X){let inp=x;
+    for(let l=0;l<(W.L||2);l++){const Wi=W['Wi'+l],Wh=W['Wh'+l],b=W['b'+l],hp=h[l],cp=c[l],g=new Float64Array(4*H);
+      for(let r=0;r<4*H;r++){let s=b[r];const wi=Wi[r],wh=Wh[r];for(let j=0;j<inp.length;j++)s+=wi[j]*inp[j];for(let j=0;j<H;j++)s+=wh[j]*hp[j];g[r]=s}
+      const nh=new Float64Array(H),nc=new Float64Array(H);
+      for(let j=0;j<H;j++){const i=sig(g[j]),f=sig(g[H+j]),gg=Math.tanh(g[2*H+j]),o=sig(g[3*H+j]);nc[j]=f*cp[j]+i*gg;nh[j]=o*Math.tanh(nc[j])}
+      h[l]=nh;c[l]=nc;inp=nh}}
+  const z=W.Wo.map((w,k)=>W.bo[k]+w.reduce((s,v,j)=>s+v*h[(W.L||2)-1][j],0)),m=Math.max(...z),e=z.map(v=>Math.exp(v-m)),S=e[0]+e[1]+e[2];
+  return e.map(v=>v/S);
+}
+function encode(hm,bm){const v=new Array(9).fill(0);v[hm]=1;v[3+bm]=1;v[6+outcome(hm,bm)]=1;return v}
+function botTurn(hist){ // returns {move, guess}
+  if(hist.length<K) return {move:Math.floor(Math.random()*3),guess:null};
+  const p=lstmProbs(hist.slice(-K).map(r=>encode(r.h,r.b)));
+  const er=[0,1,2].map(a=>p[(a+2)%3]-p[(a+1)%3]),mx=Math.max(...er);
+  const best=[0,1,2].filter(a=>Math.abs(er[a]-mx)<1e-9);
+  return {move:best[Math.floor(Math.random()*best.length)],guess:p.indexOf(Math.max(...p))};
+}
+
+let S={hist:[],revealed:false};
+const save=()=>{try{localStorage.setItem('rps-game',JSON.stringify(S))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('rps-game')||'null');if(s&&Array.isArray(s.hist))S=s}catch(e){}
+
+function show(id){for(const x of ['intro','game','end'])$(x).classList.toggle('hide',x!==id)}
+function tally(){const t=[0,0,0];for(const r of S.hist)t[outcome(r.h,r.b)]++;return t}
+function drawGame(last){
+  const n=S.hist.length,t=tally();
+  $('round').textContent=`Round ${Math.min(n+1,N)} of ${N}`;
+  $('prog').style.width=(n/N*100)+'%';
+  $('sW').textContent=t[0];$('sT').textContent=t[1];$('sL').textContent=t[2];
+  $('phase').textContent=n<K?`The bot plays at random for the first ${K} rounds while it watches you (${n}/${K}).`:'The bot is now reading your moves.';
+  if(last){
+    const y=$('aYou'),b=$('aBot');y.textContent=E[last.h];b.textContent=E[last.b];
+    for(const el of [y,b]){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+    $('res').textContent=['You win','Tie','Bot wins'][outcome(last.h,last.b)];
+  }
+}
+function play(m){
+  if(S.hist.length>=N)return;
+  const bt=botTurn(S.hist);
+  const r={h:m,b:bt.move,g:bt.guess};S.hist.push(r);save();drawGame(r);
+  if(S.hist.length>=N){for(const b of document.querySelectorAll('.hand'))b.disabled=true;setTimeout(()=>{drawEnd();show('end')},900)}
+}
+function pct(a,b){return b?Math.round(a/b*100)+'%':'–'}
+function drawEnd(){
+  const t=tally(),g=S.hist.filter(r=>r.g!==null),hit=g.filter(r=>r.g===r.h).length;
+  $('verdict').textContent=t[0]>t[2]?'You beat the bot!':(t[0]===t[2]?'A draw.':'The bot won.');
+  $('hold').classList.toggle('hide',S.revealed);$('out').classList.toggle('hide',!S.revealed);
+  $('hit').textContent=pct(hit,g.length);$('mHit').style.width=(g.length?hit/g.length*100:0)+'%';
+  $('hitn').textContent=`${hit} of ${g.length} rounds after it started predicting`;
+  $('rW').textContent=t[0];$('rT').textContent=t[1];$('rL').textContent=t[2];
+  const c=[0,0,0];for(const r of S.hist)c[r.h]++;const f=c.indexOf(Math.max(...c));
+  $('rFav').textContent=`${E[f]} ${NAMES[f]} · ${pct(c[f],S.hist.length)}`;
+  let w=0,sw=0;for(let i=1;i<S.hist.length;i++){const p=S.hist[i-1];if(outcome(p.h,p.b)===0){w++;if(S.hist[i].h!==p.h)sw++}}
+  $('rSwitch').textContent=w?`${pct(sw,w)} of ${w}`:'no wins yet';
+}
+$('start').addEventListener('click',()=>{S={hist:[],revealed:false};save();drawGame();$('aYou').textContent='❔';$('aBot').textContent='🤖';$('res').textContent='';for(const b of document.querySelectorAll('.hand'))b.disabled=false;show('game')});
+for(const b of document.querySelectorAll('.hand'))b.addEventListener('click',()=>play(+b.dataset.m));
+document.addEventListener('keydown',e=>{if($('game').classList.contains('hide'))return;const k={r:0,p:1,s:2}[e.key.toLowerCase()];if(k!==undefined)play(k)});
+$('reveal').addEventListener('click',()=>{S.revealed=true;save();drawEnd()});
+$('again').addEventListener('click',()=>{S={hist:[],revealed:false};save();show('intro')});
+
+if(S.hist.length>=N){drawEnd();show('end')}
+else if(S.hist.length>0){drawGame(S.hist[S.hist.length-1]);show('game')}
+}
+</script>
+</body>
+</html>
