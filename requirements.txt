@@ -1,4 +1,6 @@
 numpy
 pandas
 torch
+scikit-learn
+ipython
 pytest
