@@ -69,6 +69,6 @@ class BlendedAgent(Agent):
 
 
 def blend_probs(p_static: np.ndarray, p_online: np.ndarray, w: float) -> np.ndarray:
-    """Same blend for offline scoring on held-out human rounds (the "Blended" row of Table 4)."""
+    """Same blend for offline scoring on held-out human rounds (the "Blended" row of Table 3)."""
     p = w * p_static + (1 - w) * p_online
     return p / p.sum(1, keepdims=True)

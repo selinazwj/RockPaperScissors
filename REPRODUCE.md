@@ -1,6 +1,6 @@
 # Reproduce the DS340 project results
 
-The [analysis notebook](DS340Final.ipynb) runs Parts 1–6 in order. Open it in
+The [analysis notebook](DS340Final.ipynb) runs Parts 1–7 in order. Open it in
 Colab and choose **Runtime → Run all**, or work from this branch in a fresh
 Python environment with Git on PATH:
 
@@ -18,15 +18,15 @@ code. Both downloads require GitHub access. The analysis uses 217 participants
 | Directory | Outputs |
 | --- | --- |
 | `part1_outputs` | Cleaned rounds, split manifest, Table 1 |
-| `part2_outputs` | Figures 1–2, Table 3, and supporting summaries |
-| `part3_outputs` | Table 4 baselines, scored rounds, and test keys |
-| `part4_outputs` | Figure 4, paired intervals, and the held-out blended Table 4 row |
-| `part5_outputs` | Table 7, Figure 5, window pilots, and simulation logs |
-| `part6_outputs` | Figure 6, head-to-head summary, and round logs |
+| `part2_outputs` | Figure 1, Table 2, Figure A1, and supporting summaries |
+| `part3_outputs` | Table 3 baselines, scored rounds, and test keys |
+| `part4_outputs` | Figure A2, paired intervals, and the held-out blended Table 3 row |
+| `part5_outputs` | Table 5, Figure 3, window pilots, and simulation logs |
+| `part6_outputs` | Figure A3, head-to-head summary, and round logs |
+| Part 7 (printed in the notebook) | LSTM vs three-round count model interval, post-switch Switcher reward |
 
 The raw trial data and generated round logs are downloaded or generated at run
-time. To retrain the LSTM, use the training and tuning scripts on
-[Selina's final branch](https://github.com/selinazwj/RockPaperScissors/tree/selina/lstm-and-agents).
+time. To retrain the LSTM, use step 3 of the [README](README.md#reproduce-everything).
 The notebook evaluates the published prediction export and checkpoint, so
 reproducing the report outputs does not require retraining.
 

@@ -4,9 +4,9 @@ Run after scripts/run_lstm_experiments.py:
     python scripts/make_appendix_figures.py
 
 Writes to figures/:
-    figureA1_loss_curves.png         training and validation loss of the final model (seed 0)
-    figureA2_confusion_matrix.png    test-set confusion matrix of the final model (seed 0)
-    figureA3_player_accuracy.png     test accuracy of each of the 33 held-out players (seed 0)
+    figureA4_loss_curves.png         training and validation loss of the final model (seed 0)
+    figureA5_confusion_matrix.png    test-set confusion matrix of the final model (seed 0)
+    figureA6_player_accuracy.png     test accuracy of each of the 33 held-out players (seed 0)
 and results/lstm_final_history.csv (per-epoch losses of the final model).
 
 The tuning script keeps only the scores of the variants, not their training curves, so this
@@ -61,7 +61,7 @@ def loss_curves(rounds, split, k, fs, settings, saved_acc):
     ax.set_ylabel("Cross-entropy")
     ax.legend(frameon=False)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "figureA1_loss_curves.png"), dpi=200)
+    fig.savefig(os.path.join(FIG, "figureA4_loss_curves.png"), dpi=200)
     plt.close(fig)
     return h, best
 
@@ -84,7 +84,7 @@ def confusion(rows):
     for s in ax.spines.values():
         s.set_visible(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "figureA2_confusion_matrix.png"), dpi=200)
+    fig.savefig(os.path.join(FIG, "figureA5_confusion_matrix.png"), dpi=200)
     plt.close(fig)
     return cm, pct
 
@@ -100,7 +100,7 @@ def player_accuracy(rows):
     ax.set_xlabel("Test accuracy of one player (%)")
     ax.set_ylabel("Number of players")
     fig.tight_layout()
-    fig.savefig(os.path.join(FIG, "figureA3_player_accuracy.png"), dpi=200)
+    fig.savefig(os.path.join(FIG, "figureA6_player_accuracy.png"), dpi=200)
     plt.close(fig)
     return per
 

@@ -1,9 +1,9 @@
-"""Figure 3: LSTM validation accuracy by history length (E1). Owner: Selina.
+"""Figure 2: LSTM validation accuracy by history length (E1). Owner: Selina.
 
 Run after scripts/run_lstm_experiments.py:
-    python scripts/make_figure3.py
-Reads results/lstm_validation.csv and writes figures/figure3_history_length_final.png.
-The first-order Markov line is its test accuracy from Table 4 (Zunaer's Part 3).
+    python scripts/make_figure2.py
+Reads results/lstm_validation.csv and writes figures/figure2_history_length.png.
+The first-order Markov line is its test accuracy from Table 3 (Zunaer's Part 3).
 """
 import os
 
@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-MARKOV_TEST = 40.23   # Table 4, first-order Markov, test accuracy (%)
+MARKOV_TEST = 40.23   # Table 3, first-order Markov, test accuracy (%)
 
 val = pd.read_csv(os.path.join("results", "lstm_validation.csv"))
 e1 = val[val.experiment == "E1"].groupby("k").val_accuracy.agg(["mean", "std"]) * 100
@@ -34,5 +34,5 @@ ax.set_ylabel("Validation accuracy (%)")
 ax.legend(frameon=False, fontsize=9, loc="center right")
 fig.tight_layout()
 os.makedirs("figures", exist_ok=True)
-fig.savefig(os.path.join("figures", "figure3_history_length_final.png"), dpi=200)
+fig.savefig(os.path.join("figures", "figure2_history_length.png"), dpi=200)
 print(e1.round(2))

@@ -8,12 +8,19 @@ against one of seven rule-based bots ([hm_rps_public](https://github.com/erik-br
 downloaded automatically). Players are split 151 / 33 / 33 into train, validation and test,
 and every model is scored on the same 9,330 test rounds.
 
-| Model (test set) | Accuracy | Cross-entropy |
+| Model (test set, paper Table 3) | Accuracy | Cross-entropy |
 |---|---|---|
 | LSTM, last 10 rounds (mean of 3 seeds) | 65.92% | 0.718 |
 | Count model, last 3 rounds | 62.64% | 0.797 |
 | Outcome-aware Markov | 41.41% | 1.060 |
 | Random | 33.33% | 1.099 |
+
+The LSTM beats the three-round count model by 3.27 percentage points (paired participant
+bootstrap 95% interval 1.68 to 5.13) and the outcome-aware Markov model by 24.50 points
+(15.97 to 34.05).
+
+**Try it:** play 20 rounds against a 3-round version of our LSTM at
+https://selinazwj.github.io/RockPaperScissors/ (runs in your browser).
 
 ## Reproduce everything
 
@@ -21,54 +28,59 @@ Python 3.10 or newer. In Colab, run `!git clone https://github.com/selinazwj/Roc
 and `%cd RockPaperScissors` first, then the same commands with `!` in front.
 
 ```
-pip install -r requirements.txt matplotlib nbconvert ipykernel
+pip install -r requirements.txt matplotlib scikit-learn nbconvert ipykernel
 
-# 1. Data: clean the raw data and check the frozen split (Zunaer)       ~5 s
-python scripts/prepare_part1.py            # writes part1_outputs/
+# 1. Data: clean the raw data and check the frozen split (Zunaer)          ~5 s
+python scripts/prepare_part1.py              # writes part1_outputs/
 
-# 2. Sanity checks                                                      ~30 s
+# 2. Sanity checks                                                         ~30 s
 python tests/test_core.py
 
 # 3. LSTM: history length (E1), inputs (E2), tuning, model selection,
-#    and one test-set run (E3) (Selina)                                 ~10 min on CPU
-python scripts/run_lstm_experiments.py     # writes results/ (Tables 2, 4, 5, 6)
-python scripts/make_figure3.py             # Figure 3
-python scripts/make_appendix_figures.py    # Figures A1 to A3, ~1 min
+#    and one test-set run (E3) (Selina)                                    ~10 min on CPU
+python scripts/run_lstm_experiments.py       # writes results/
+python scripts/make_figure2.py               # Figure 2
+python scripts/make_appendix_figures.py      # Figures A4 to A6, ~1 min
 
-# 4. Behaviour, baselines, paired intervals, agents and head-to-head (Zunaer)
+# 4. Behaviour, baselines, paired intervals, agents, head-to-head and
+#    follow-up analyses (Zunaer)
 python -m jupyter nbconvert --to notebook --execute DS340Final.ipynb \
        --output DS340Final.executed.ipynb --ExecutePreprocessor.timeout=900
 ```
 
-Step 4 runs the notebook's Parts 1 to 6 and writes `part2_outputs` to `part6_outputs`
-(Figures 1, 2, 4, 5, 6 and Tables 1, 3, 4, 7). See [REPRODUCE.md](REPRODUCE.md) for what
-each part writes. The notebook reads the LSTM test predictions and checkpoint from the
-`selina/lstm-and-agents` branch on GitHub, so it gives the same numbers without retraining;
-keep that branch.
+The results of step 3 are committed in `results/` (see `results/SUMMARY.md`), so you can
+skip it if you only want to check the numbers. The LSTM is trained on CPU with fixed seeds;
+`make_appendix_figures.py` retrains the final model and checks that it matches the saved
+test accuracy. The notebook in step 4 reads the LSTM test predictions and checkpoint from
+the `selina/lstm-and-agents` branch on GitHub, so keep that branch. See
+[REPRODUCE.md](REPRODUCE.md) for what each notebook part writes.
 
-The results of step 3 are committed in `results/` (see `results/SUMMARY.md`), so steps 1
-and 3 can be skipped if you only want to check the numbers. The LSTM is trained on CPU with
-fixed seeds; `make_appendix_figures.py` retrains the final model and checks that it matches
-the saved test accuracy.
+## Where each result in the paper comes from
 
-## Live demo: beat our bot
-
-`docs/index.html` is a phone-friendly page where you play 20 rounds against the 3-round
-version of our LSTM, which runs in the browser. It is served by GitHub Pages at
-https://selinazwj.github.io/RockPaperScissors/. Rebuild it with `python scripts/build_demo.py`.
+| Paper | Made by |
+|---|---|
+| Table 1 (dataset after cleaning) | `scripts/prepare_part1.py`, notebook Part 1 |
+| Table 2, Figure 1, Figure A1 (human behaviour, RQ1) | notebook Part 2 |
+| Table 3 (next-move prediction), Figure A2 (accuracy by bot) | notebook Parts 3 and 4, using `results/lstm_test_rounds.csv` |
+| Figure 2 and the E1/E2 numbers in the text (history length, inputs) | `scripts/run_lstm_experiments.py`, `scripts/make_figure2.py` |
+| Table 4 (LSTM development history) | `scripts/run_lstm_experiments.py` (`results/lstm_validation.csv`, `results/lstm_hparams.csv`) |
+| Table 5, Figure 3 (agents vs simulated opponents, RQ3) | notebook Part 5 |
+| Figure A3 (head-to-head, RQ4) | notebook Part 6 |
+| LSTM vs count model interval, post-switch Switcher reward | notebook Part 7 |
+| Figures A4 to A6 (loss curves, confusion matrix, per-player accuracy) | `scripts/make_appendix_figures.py` |
 
 ## Where things are
 
 | Path | What | Owner |
 |---|---|---|
 | `scripts/prepare_part1.py`, `participant_split.csv`, `table_1.csv` | Cleaning, frozen participant split, Table 1 | Zunaer |
-| `DS340Final.ipynb`, `REPRODUCE.md` | Behaviour analysis, baselines, paired bootstrap intervals, simulated opponents, online-only agent, agent games, head-to-head | Zunaer |
+| `DS340Final.ipynb`, `REPRODUCE.md` | Behaviour analysis, baselines, paired bootstrap intervals, simulated opponents, online-only agent, agent games, head-to-head, follow-up analyses | Zunaer |
 | `rps/data.py` | Reads the Part 1 outputs, builds LSTM input windows | Selina |
 | `rps/lstm.py` | LSTM model, training with early stopping | Selina |
 | `rps/evaluate.py` | Accuracy, cross-entropy, per-round results | Selina |
 | `rps/game.py`, `rps/agents.py` | Agent interface, expected-reward move choice, game loop, static and blended agents | Selina |
 | `scripts/run_lstm_experiments.py`, `scripts/run_hparam_search.py` | E1, E2, tuning, selection, E3 | Selina |
-| `scripts/make_figure3.py`, `scripts/make_appendix_figures.py` | Figure 3, Figures A1 to A3 | Selina |
+| `scripts/make_figure2.py`, `scripts/make_appendix_figures.py` | Figure 2, Figures A4 to A6 | Selina |
 | `scripts/run_agent_games.py` | Quick check of the agents against a random opponent | Selina |
 | `scripts/build_demo.py`, `docs/` | Web demo (3-round LSTM in the browser) | Selina |
 | `tests/test_core.py` | Sanity checks for windows, scoring and agents | Selina |

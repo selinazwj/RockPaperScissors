@@ -12,11 +12,11 @@ Selection: lowest mean validation cross-entropy over seeds 0-2, except that the 
 configuration within one standard error of the best is preferred (one-standard-error rule).
 
 Writes to results/:
-    lstm_validation.csv    E1 and E2 runs (validation)                    -> Tables 2 and 5, Figure 3
-    lstm_hparams.csv       tuning variants v2-v4 (validation)             -> Table 6
+    lstm_validation.csv    E1 and E2 runs (validation)                    -> E1 and E2 results in the text, Figure 2
+    lstm_hparams.csv       tuning variants v2-v4 (validation)             -> Table 4
     lstm_history.csv       per-epoch losses of every run                  -> appendix loss curves
     lstm_test_rounds.csv   game_id, round_index, seed, actual_move, p_rock, p_paper, p_scissors
-    lstm_test_summary.csv  test accuracy and cross-entropy for each seed  -> Table 4
+    lstm_test_summary.csv  test accuracy and cross-entropy for each seed  -> Table 3
     lstm_final.pt          selected model (seed 0) with its k and feature set, for the agents
 """
 import argparse

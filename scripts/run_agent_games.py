@@ -1,4 +1,6 @@
-"""Agents against simulated opponents (Table 7, Figure 5). Owner: Selina.
+"""Agents against simulated opponents: a quick check. Owner: Selina.
+
+The paper's Table 5 and Figure 3 come from DS340Final.ipynb, Part 5.
 
 Needs results/lstm_final.pt from run_lstm_experiments.py. Zunaer's simulated opponents
 and online-only agent are added to OPPONENTS / ONLINE below once rps/opponents.py exists;
