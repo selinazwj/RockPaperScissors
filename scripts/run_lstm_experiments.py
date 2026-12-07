@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """E1 (history length), E2 (feature set), tuning, model selection and E3 (test). Owner: Selina.
 
 Needs Zunaer's Part 1 outputs:  python scripts/prepare_part1.py   (writes part1_outputs/)

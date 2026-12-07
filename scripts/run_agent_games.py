@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Agents against simulated opponents: a quick check. Owner: Selina.
 
 The paper's Table 5 and Figure 3 come from DS340Final.ipynb, Part 5.

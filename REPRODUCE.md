@@ -32,4 +32,4 @@ reproducing the report outputs does not require retraining.
 
 ## AI use
 
-Parts of the notebook code were drafted with Codex.
+Parts of the notebook code were drafted with AI assistance.

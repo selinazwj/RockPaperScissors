@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 # Cleaning rules follow the dataset authors' rps_human_data_processing.R.
 from pathlib import Path
 

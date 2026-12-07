@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Selina's agents: static (pretrained LSTM) and blended (LSTM + online-only).
 
 Zunaer's online-only agent and simulated opponents go in rps/opponents.py and

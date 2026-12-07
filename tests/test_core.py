@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Sanity checks. Run with: python -m pytest tests  (or: python tests/test_core.py)"""
 import os
 import sys

@@ -95,5 +95,5 @@ the `selina/lstm-and-agents` branch on GitHub, so keep that branch. See
 
 ## Use of AI tools
 
-Parts of the code were drafted with AI assistance (Claude, ChatGPT, Codex) and reviewed
-and run by the team.
+Parts of the code were drafted with AI assistance and then reviewed, tested and run by
+the team. Each code file says so in a comment at its top.

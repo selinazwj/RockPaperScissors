@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Game framework: the agent interface, expected-reward move choice and the game loop.
 
 Owner: Selina. Every agent (Selina's static/blended agents, Zunaer's online-only agent

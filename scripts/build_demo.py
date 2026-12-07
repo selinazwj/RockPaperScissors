@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Build the 'Beat our bot' web demo in docs/ (served by GitHub Pages). Owner: Selina.
 
     python scripts/build_demo.py

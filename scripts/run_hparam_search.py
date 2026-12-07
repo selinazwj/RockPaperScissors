@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Tuning around the best E1/E2 configuration. Owner: Selina.
 
 Each variant changes one setting from the base model (hidden 32, 1 layer, dropout 0,

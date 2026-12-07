@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Shared evaluation functions. Owner: Selina. Used by every model, including Zunaer's baselines.
 
 Every predictor should produce an (N, 3) array of probabilities for rock, paper and

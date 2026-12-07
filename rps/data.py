@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Loading the Brockbank & Vul RPS data and turning it into LSTM training windows.
 
 Owner: Selina (sequence building). The cleaning and the participant split are Zunaer's

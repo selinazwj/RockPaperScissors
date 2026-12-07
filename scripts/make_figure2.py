@@ -1,3 +1,5 @@
+# AI attribution: parts of this file were drafted with AI assistance and then reviewed,
+# tested and run by the team.
 """Figure 2: LSTM validation accuracy by history length (E1). Owner: Selina.
 
 Run after scripts/run_lstm_experiments.py:
