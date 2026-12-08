@@ -48,12 +48,13 @@ python -m jupyter nbconvert --to notebook --execute DS340Final.ipynb \
        --output DS340Final.executed.ipynb --ExecutePreprocessor.timeout=900
 ```
 
-The results of step 3 are committed in `results/` (see `results/SUMMARY.md`), so you can
-skip it if you only want to check the numbers. The LSTM is trained on CPU with fixed seeds;
-`make_appendix_figures.py` retrains the final model and checks that it matches the saved
-test accuracy. The notebook in step 4 reads the LSTM test predictions and checkpoint from
-the `selina/lstm-and-agents` branch on GitHub, so keep that branch. See
-[REPRODUCE.md](REPRODUCE.md) for what each notebook part writes.
+The notebook is saved with its outputs, so every number and figure from step 4 can be read
+on GitHub without running anything. The results of step 3 are committed in `results/` (see
+`results/SUMMARY.md`), so you can skip it if you only want to check the numbers. The LSTM
+is trained on CPU with fixed seeds; `make_appendix_figures.py` retrains the final model and
+checks that it matches the saved test accuracy. The notebook in step 4 reads the LSTM test
+predictions and checkpoint from the `selina/lstm-and-agents` branch on GitHub, so keep that
+branch. See [REPRODUCE.md](REPRODUCE.md) for what each notebook part writes.
 
 ## Where each result in the paper comes from
 
@@ -68,6 +69,7 @@ the `selina/lstm-and-agents` branch on GitHub, so keep that branch. See
 | Figure A3 (head-to-head, RQ4) | notebook Part 6 |
 | LSTM vs count model interval, post-switch Switcher reward | notebook Part 7 |
 | Figures A4 to A6 (loss curves, confusion matrix, per-player accuracy) | `scripts/make_appendix_figures.py` |
+| 3-round LSTM at 63.0% test accuracy ("Why the LSTM beats the baselines") | `scripts/build_demo.py` (prints its validation and test scores) |
 
 ## Where things are
 

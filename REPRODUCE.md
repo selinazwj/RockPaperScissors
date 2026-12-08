@@ -1,8 +1,8 @@
 # Reproduce the DS340 project results
 
-The [analysis notebook](DS340Final.ipynb) runs Parts 1–7 in order. Open it in
-Colab and choose **Runtime → Run all**, or work from this branch in a fresh
-Python environment with Git on PATH:
+The [analysis notebook](DS340Final.ipynb) runs Parts 1–7 in order. The notebook is saved
+with its outputs. To rerun it, open it in Colab and choose **Runtime → Run all**,
+or use a clone of this repository in a fresh Python environment with Git on PATH:
 
 ```sh
 python -m pip install -r requirements.txt scikit-learn nbconvert ipykernel

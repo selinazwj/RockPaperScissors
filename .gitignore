@@ -1,6 +1,13 @@
 __pycache__/
 *.pyc
 part1_outputs/
+part2_outputs/
+part3_outputs/
+part4_outputs/
+part5_outputs/
+part6_outputs/
+ds340_selina_rps/
+*.executed.ipynb
 results/*
 !results/.gitkeep
 !results/SUMMARY.md
